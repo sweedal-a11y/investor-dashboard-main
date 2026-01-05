@@ -2,19 +2,19 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import "./DocumentPreviewModal.css";
 
-export default function DocumentPreviewModal({ document, onClose, onDownload, previewButtonRef }) {
+export default function DocumentPreviewModal({ doc, onClose, onDownload, previewButtonRef }) {
   const modalRef = useRef(null);
   const previousFocusRef = useRef(null);
 
-  // If no document, don't render anything
-  if (!document) {
+  // If no doc, don't render anything
+  if (!doc) {
     return null;
   }
 
   // Focus trap and ESC key handler
   useEffect(() => {
     // Save previous focus (preview button ref takes priority)
-    previousFocusRef.current = previewButtonRef?.current || document.activeElement;
+    previousFocusRef.current = previewButtonRef?.current || doc.activeElement;
 
     // Focus modal on open
     if (modalRef.current) {
@@ -27,7 +27,7 @@ export default function DocumentPreviewModal({ document, onClose, onDownload, pr
     }
 
     // Lock body scroll
-    document.body.style.overflow = "hidden";
+    doc.body.style.overflow = "hidden";
 
     const handleEscape = (e) => {
       if (e.key === "Escape") {
@@ -46,25 +46,25 @@ export default function DocumentPreviewModal({ document, onClose, onDownload, pr
       const lastElement = focusableElements[focusableElements.length - 1];
 
       if (e.shiftKey) {
-        if (document.activeElement === firstElement) {
+        if (doc.activeElement === firstElement) {
           e.preventDefault();
           lastElement.focus();
         }
       } else {
-        if (document.activeElement === lastElement) {
+        if (doc.activeElement === lastElement) {
           e.preventDefault();
           firstElement.focus();
         }
       }
     };
 
-    document.addEventListener("keydown", handleEscape);
-    document.addEventListener("keydown", handleTab);
+    doc.addEventListener("keydown", handleEscape);
+    doc.addEventListener("keydown", handleTab);
 
     return () => {
-      document.removeEventListener("keydown", handleEscape);
-      document.removeEventListener("keydown", handleTab);
-      document.body.style.overflow = "";
+      doc.removeEventListener("keydown", handleEscape);
+      doc.removeEventListener("keydown", handleTab);
+      doc.body.style.overflow = "";
       // Restore previous focus
       if (previousFocusRef.current) {
         previousFocusRef.current.focus();
@@ -74,9 +74,9 @@ export default function DocumentPreviewModal({ document, onClose, onDownload, pr
 
   const handleShare = async () => {
     const shareData = {
-      title: document.name,
-      text: `Check out this document: ${document.name}`,
-      url: `${window.location.origin}/documents?preview=${document.id}`,
+      title: doc.name,
+      text: `Check out this document: ${doc.name}`,
+      url: `${window.location.origin}/documents?preview=${doc.id}`,
     };
 
     if (navigator.share) {
@@ -98,7 +98,7 @@ export default function DocumentPreviewModal({ document, onClose, onDownload, pr
   };
 
   const getStatusBadge = () => {
-    if (document.status === "verified") {
+    if (doc.status === "verified") {
       return (
         <div className="em-modal-status em-modal-status--verified">
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -131,7 +131,7 @@ export default function DocumentPreviewModal({ document, onClose, onDownload, pr
       <div className="em-modal-container" ref={modalRef}>
         <div className="em-modal-header">
           <div className="em-modal-header-text">
-            <h2 id="modal-title" className="em-modal-title">{document.name}</h2>
+            <h2 id="modal-title" className="em-modal-title">{doc.name}</h2>
             <p className="em-modal-subtitle">Document preview and details</p>
           </div>
           <button
@@ -157,22 +157,22 @@ export default function DocumentPreviewModal({ document, onClose, onDownload, pr
               </svg>
             </div>
             <p className="em-modal-preview-label">Document Preview</p>
-            <p className="em-modal-preview-filename">{document.name}</p>
+            <p className="em-modal-preview-filename">{doc.name}</p>
           </div>
 
           <div className="em-modal-details">
             <div className="em-modal-details-grid">
               <div className="em-modal-detail-item">
                 <span className="em-modal-detail-label">Category</span>
-                <span className="em-modal-detail-value">{document.category}</span>
+                <span className="em-modal-detail-value">{doc.category}</span>
               </div>
               <div className="em-modal-detail-item">
                 <span className="em-modal-detail-label">Upload Date</span>
-                <span className="em-modal-detail-value">{document.uploadDate}</span>
+                <span className="em-modal-detail-value">{doc.uploadDate}</span>
               </div>
               <div className="em-modal-detail-item">
                 <span className="em-modal-detail-label">File Size</span>
-                <span className="em-modal-detail-value">{document.sizeMB} MB</span>
+                <span className="em-modal-detail-value">{doc.sizeMB} MB</span>
               </div>
               <div className="em-modal-detail-item">
                 <span className="em-modal-detail-label">Status</span>
@@ -212,5 +212,5 @@ export default function DocumentPreviewModal({ document, onClose, onDownload, pr
     </div>
   );
 
-  return createPortal(modalContent, document.body);
+  return createPortal(modalContent, window.document.body);
 }
